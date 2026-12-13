@@ -12,6 +12,7 @@ set_global_assignment -name VHDL_FILE rtl/CEGen.vhd
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/cheatcodes.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/audio_cond.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/video_cond.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sd_interlace.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/cofi.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/lightgun.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/pad_io.sv
