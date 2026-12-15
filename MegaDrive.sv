@@ -877,17 +877,24 @@ video_cond video_cond
 wire [2:0] scale = status[3:1];
 wire [2:0] sl = scale ? scale - 1'd1 : 3'd0;
 
-assign VGA_SL = {~interlace,~interlace}&sl[1:0];
+// A monitor that needs forced_scandoubler cannot show 15 kHz: there the interlaced
+// modes are doubled like the progressive ones, each field as a frame.
+wire sd_int = interlace & forced_scandoubler;
+wire int15k = interlace & ~forced_scandoubler;
+
+assign VGA_SL = {~int15k,~int15k}&sl[1:0];
 assign VGA_F1 = f1;
 
+wire vs_mix;
 video_mixer #(.LINE_LENGTH(400), .GAMMA(1)) video_mixer
 (
 	.*,
 
-	.scandoubler(~interlace && (scale || forced_scandoubler)),
+	.scandoubler(~int15k && (scale || forced_scandoubler)),
 	.hq2x(scale==1),
 	.freeze_sync(),
 
+	.VGA_VS(vs_mix),
 	.VGA_DE(vga_de),
 	.R((lg_target && gun_mode && (~&status[44:43])) ? {8{lg_target[0]}} : r_c),
 	.G((lg_target && gun_mode && (~&status[44:43])) ? {8{lg_target[1]}} : g_c),
@@ -898,6 +905,16 @@ video_mixer #(.LINE_LENGTH(400), .GAMMA(1)) video_mixer
 	.VSync(vs_c),
 	.HBlank(hblank_c),
 	.VBlank(vblank_c)
+);
+
+sd_interlace sd_interlace
+(
+	.clk(CLK_VIDEO),
+	.enable(sd_int),
+	.delay(~f1),
+	.hs(VGA_HS),
+	.vs_in(vs_mix),
+	.vs_out(VGA_VS)
 );
 
 
